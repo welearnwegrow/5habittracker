@@ -227,7 +227,7 @@
     return { polys, fills, groups };
   }
   class AvatarCanvas extends HTMLElement {
-    static get observedAttributes() { return ['species', 'rarity', 'seed', 'playing', 'reveal', 'density', 'center-y', 'centery', 'cover']; }
+    static get observedAttributes() { return ['species', 'rarity', 'seed', 'playing', 'reveal', 'density', 'center-y', 'centery', 'cover', 'progress']; }
     connectedCallback() {
       if (this._init) return; this._init = true;
       this.style.display = 'block'; this.style.position = 'relative';
@@ -246,7 +246,7 @@
     attributeChangedCallback(name) {
       if (!this._init) return;
       if (name === 'reveal') { this.revealT = performance.now(); this.needDraw = true; }
-      else if (name === 'playing' || name === 'center-y' || name === 'centery' || name === 'cover') this.needDraw = true;
+      else if (name === 'playing' || name === 'center-y' || name === 'centery' || name === 'cover' || name === 'progress') this.needDraw = true;
       else { this.build(); this.needDraw = true; }
     }
     resize() {
@@ -469,11 +469,18 @@
     frame(now) {
       this._raf = requestAnimationFrame(this.frame.bind(this));
       let p = 1;
+      // `progress` (0..1) freezes the draw part-way — a kolam drawn to a fraction of its goals.
+      // A running reveal animation takes precedence; once it finishes, the static progress holds.
+      const prog = this.getAttribute('progress'), hasProg = prog !== null && prog !== '';
       if (this.revealT) { p = (now - this.revealT) / (this.species === 'kolam' ? 4800 : 5600); if (p >= 1) { p = 1; this.revealT = 0; this.needDraw = true; } }
+      else if (hasProg) p = Math.max(0, Math.min(1, parseFloat(prog) || 0));
       // avatars keep moving (about 30 fps); kolams stay still once drawn
       const live = this.species !== 'kolam' && this.getAttribute('playing') !== 'false';
       if (live && now - (this._last || 0) > 40) this.needDraw = true;
-      if (p >= 1 && this.drawnOnce && !this.needDraw) return;
+      // a still frame (full kolam, or a static partial with no reveal running) is drawn once then left
+      const still = p >= 1 || (hasProg && !this.revealT);
+      this._still = still && p < 1;
+      if (still && this.drawnOnce && !this.needDraw) return;
       this._last = now; this.needDraw = false; this.draw(p, now / 1000); this.drawnOnce = true;
     }
     // timelapse: dots appear in drawing order; a brighter pen tip leads the line
@@ -506,7 +513,7 @@
         else if (m.t === 3) y += m.amp * Math.sin(x * m.k + m.w);
         else if (m.t === 4) { const u = (m.u % 1 + 1) % 1; y -= u * m.amp; a *= 1 - u; }
         else if (m.t === 5) y = m.py + (y - m.py) * m.sy;
-        if (p < 1 && i > lim - tip) { r *= 1.8; a = 1; }
+        if (p < 1 && !this._still && i > lim - tip) { r *= 1.8; a = 1; }
         if (a <= 0.02) continue;
         o.globalAlpha = a; o.fillStyle = this.col[i];
         o.beginPath(); o.arc(cx + (x * breathe - this.cx0) * scale, cy + (y * breathe - this.cy0) * scale, r, 0, TAU); o.fill();

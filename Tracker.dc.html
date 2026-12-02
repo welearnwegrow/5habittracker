@@ -53,7 +53,20 @@ textarea::placeholder{color:#87999c;}
     </div>
   </div>
 
-  <div style="padding:26px 20px 0;display:flex;flex-direction:column;gap:8px;">
+  <sc-if value="{{ showDayKolam }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:16px 20px 0;">
+      <div style="position:relative;height:190px;">
+        <x-import component-from-global-scope="avatar-canvas" from="./avatars.js" species="kolam" rarity="{{ dkRarity }}" seed="{{ dkSeed }}" progress="{{ dkProgress }}" playing="false" density="1.2" hint-size="100%,100%" style="width:100%;height:100%;"></x-import>
+      </div>
+      <div style="text-align:center;font-size:13px;font-weight:600;color:#5b7479;margin-top:2px;">{{ dkCaption }}</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasMilestone }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:16px 20px 0;padding:14px 16px;background:#ffffff;border:1px solid #d6e2df;border-left:3px solid #2f8a99;border-radius:12px;font-size:14px;line-height:1.5;color:#2f4d53;text-wrap:pretty;">{{ milestoneText }}</div>
+  </sc-if>
+
+  <div style="padding:22px 20px 0;display:flex;flex-direction:column;gap:8px;">
     <sc-for list="{{ habits }}" as="h" hint-placeholder-count="5">
       <button onClick="{{ h.toggle }}" style="width:100%;display:flex;align-items:center;gap:16px;padding:18px;background:#ffffff;border:1px solid {{ h.border }};border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;color:#1f3d44;transition:border-color .2s;">
         <span style="{{ h.check }}">
@@ -64,7 +77,30 @@ textarea::placeholder{color:#87999c;}
         <span style="flex:1;min-width:0;font-size:17px;font-weight:600;color:{{ h.labelColor }};">{{ h.label }}</span>
       </button>
     </sc-for>
-    <textarea value="{{ notes }}" onChange="{{ setNotes }}" placeholder="A note about this day…" style="margin-top:10px;width:100%;min-height:92px;background:#ffffff;border:1px solid #d6e2df;border-radius:16px;padding:15px 17px;color:#1f3d44;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;"></textarea>
+
+    <sc-if value="{{ hasWeekly }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#5b7479;margin-bottom:8px;">This week</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <sc-for list="{{ weekly }}" as="w" hint-placeholder-count="2">
+            <button onClick="{{ w.toggle }}" style="width:100%;display:flex;align-items:center;gap:16px;padding:16px 18px;background:#ffffff;border:1px solid {{ w.border }};border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;color:#1f3d44;">
+              <span style="{{ w.check }}">
+                <sc-if value="{{ w.done }}" hint-placeholder-val="{{ false }}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbf9f3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+                </sc-if>
+              </span>
+              <span style="flex:1;min-width:0;">
+                <span style="display:block;font-size:17px;font-weight:600;color:{{ w.labelColor }};">{{ w.label }}</span>
+                <span style="display:block;font-size:12.5px;font-weight:600;color:{{ w.noteColor }};margin-top:2px;">{{ w.note }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="margin-top:16px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#5b7479;">Reflect</div>
+    <textarea value="{{ notes }}" onChange="{{ setNotes }}" placeholder="What worked today? What got in the way?" style="margin-top:8px;width:100%;min-height:92px;background:#ffffff;border:1px solid #d6e2df;border-radius:16px;padding:15px 17px;color:#1f3d44;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;"></textarea>
     <div style="margin-top:10px;">
       <sc-if value="{{ inGroup }}" hint-placeholder-val="{{ false }}">
         <a href="https://chat.whatsapp.com/FL89pSbLDNB8dtXtjb5Cd7" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 11px;background:#ffffff;border:1px solid #d6e2df;border-radius:999px;color:#1f7a4d;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f7a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"></path><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"></path></svg>Group chat</a>
@@ -188,7 +224,18 @@ const mk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'
 const today0 = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 const firstOf = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const dim = (y, m) => new Date(y, m + 1, 0).getDate();
-const isDone = (m, dn) => { const d = m && m.days[dn]; return !!d && m.habits.every((_, j) => d.ticks[j]); };
+// weekly habits never gate a full day; only the daily ones do
+const isDaily = (m, j) => !(m && m.cadence && m.cadence[j] === 'weekly');
+const isDone = (m, dn) => { const d = m && m.days[dn]; if (!d) return false; if (!m.habits.some((_, j) => isDaily(m, j))) return false; return m.habits.every((_, j) => !isDaily(m, j) || d.ticks[j]); };
+// has this weekly habit been ticked on any day of `date`'s week, within the same month?
+const weekDone = (m, date, j) => {
+  const dow = (date.getDay() + 6) % 7;
+  for (let o = -dow; o <= 6 - dow; o++) {
+    const v = new Date(date); v.setDate(date.getDate() + o);
+    if (v.getFullYear() === date.getFullYear() && v.getMonth() === date.getMonth()) { const dd = m.days[v.getDate()]; if (dd && dd.ticks[j]) return true; }
+  }
+  return false;
+};
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // kolams earned in a month (rarity: every 7th day legendary, every 3rd rare, plus chance)
 function monthInfo(data, k) {
@@ -283,6 +330,19 @@ class Component extends DCLogic {
     const canStep = k => { const v = step(k); return v <= t && !!data.months[mk(v)]; };
     const goStep = k => { if (canStep(k)) { const v = step(k); this.setState({ day: v, viewMonth: firstOf(v) }); } };
     const qi = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86400000) % QUOTES.length;
+    // split daily vs weekly; only daily habits gate the day's kolam
+    const dailyJ = m.habits.map((_, j) => j).filter(j => isDaily(m, j));
+    const weeklyJ = m.habits.map((_, j) => j).filter(j => !isDaily(m, j));
+    const dailyTotal = dailyJ.length || 1;
+    const dailyDone = dailyJ.filter(j => d.ticks[j]).length;
+    const frac = Math.min(1, dailyDone / dailyTotal);
+    // kolam seed is fixed per date; use the earned rarity once full, a provisional one while in progress
+    const dkSeed = day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + dn;
+    const pr = mulberry32(dkSeed)();
+    const dkRarity = kk ? kk.rarity : (pr < 0.05 ? 'legendary' : pr < 0.2 ? 'rare' : 'common');
+    // one gentle reflection line on the day a full-day milestone is reached
+    const MILES = { 7: 'A week of full days. Notice what is making it click — the trigger, the routine, the reward.', 14: 'Two weeks in. Which habit feels automatic now, and which still needs a nudge?', 21: 'Three weeks. Habits take anywhere from three weeks to several months to feel automatic — you are right in the window.' };
+    const milestoneText = (isT && MILES[info.full]) ? MILES[info.full] : '';
     Object.assign(out, {
       dayMonthLabel: MONTHS[day.getMonth()] + ' ' + day.getFullYear(),
       dateSub: (isT ? 'Today \u00b7 ' : '') + WD[day.getDay()] + ', ' + MONTHS[day.getMonth()] + ' ' + dn,
@@ -290,14 +350,27 @@ class Component extends DCLogic {
       dayPrev: () => goStep(-1), dayNext: () => goStep(1),
       notToday: !isT, backToday: () => this.setState({ day: t, viewMonth: firstOf(t) }),
       quoteText: '\u201C' + QUOTES[qi][0] + '\u201D', quoteWho: QUOTES[qi][1],
-      habits: m.habits.map((label, j) => {
-        const done = !!d.ticks[j], c = HCOL[j];
+      habits: dailyJ.map(j => {
+        const label = m.habits[j], done = !!d.ticks[j], c = HCOL[j];
         return {
           label, done, border: done ? c + '55' : '#d6e2df', labelColor: done ? '#1f3d44' : '#3d5a60',
           check: 'width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;transition:all .25s ease;' + (done ? 'background:' + c + ';' : 'border:2px solid ' + c + '88;'),
           toggle: () => this.patchDay(x => { x.ticks[j] = !x.ticks[j]; }),
         };
       }),
+      hasWeekly: weeklyJ.length > 0,
+      weekly: weeklyJ.map(j => {
+        const label = m.habits[j], done = !!d.ticks[j], c = HCOL[j], wk = weekDone(m, day, j);
+        return {
+          label, done, border: done ? c + '55' : '#d6e2df', labelColor: done ? '#1f3d44' : '#3d5a60',
+          check: 'width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;transition:all .25s ease;' + (done ? 'background:' + c + ';' : 'border:2px solid ' + c + '88;'),
+          note: wk ? 'Done this week' : 'Once this week · not yet', noteColor: wk ? '#1f7a4d' : '#87999c',
+          toggle: () => this.patchDay(x => { x.ticks[j] = !x.ticks[j]; }),
+        };
+      }),
+      showDayKolam: frac > 0, dkSeed: String(dkSeed), dkRarity, dkProgress: String(frac),
+      dkCaption: dailyDone + ' of ' + dailyTotal + (frac >= 1 ? ' · complete' : ' today'),
+      hasMilestone: !!milestoneText, milestoneText,
       notes: d.notes,
       setNotes: e => { const v = e.target.value; this.patchDay(x => { x.notes = v; }); },
       dayHasKolam: !!kk, openKolam: () => kk && this.setState({ kolamView: kk }),
