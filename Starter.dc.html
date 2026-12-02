@@ -33,11 +33,12 @@ input::placeholder{color:#6b8387;}
     <sc-if value="{{ hasBody }}" hint-placeholder-val="{{ false }}"><div style="font-size:17px;line-height:1.55;margin-top:14px;max-width:38ch;color:#2f4d53;text-wrap:pretty;">{{ body }}</div></sc-if>
     <sc-if value="{{ isFirst }}" hint-placeholder-val="{{ true }}">
       <div style="margin-top:20px;display:flex;flex-direction:column;border-bottom:1px solid #e3ece9;">
-        <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e3ece9;"><span style="width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#1f3d44;color:#fbf9f3;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">1</span><div style="font-size:16px;line-height:1.45;color:#2f4d53;text-wrap:pretty;"><strong style="color:#1f3d44;">Choose five small habits</strong> to keep this month.</div></div>
-        <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e3ece9;"><span style="width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#1f3d44;color:#fbf9f3;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">2</span><div style="font-size:16px;line-height:1.45;color:#2f4d53;text-wrap:pretty;"><strong style="color:#1f3d44;">Tick all five in a day</strong> and a new kolam is drawn for you.</div></div>
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e3ece9;"><span style="width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#1f3d44;color:#fbf9f3;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">1</span><div style="font-size:16px;line-height:1.45;color:#2f4d53;text-wrap:pretty;"><strong style="color:#1f3d44;">Choose 3 to 5 small habits</strong> to keep this month.</div></div>
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e3ece9;"><span style="width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#1f3d44;color:#fbf9f3;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">2</span><div style="font-size:16px;line-height:1.45;color:#2f4d53;text-wrap:pretty;"><strong style="color:#1f3d44;">Tick them off each day</strong> and a kolam draws itself — fuller the more you complete, whole when you finish them all.</div></div>
         <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e3ece9;"><span style="width:28px;height:28px;flex:0 0 auto;border-radius:50%;background:#1f3d44;color:#fbf9f3;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;">3</span><div style="font-size:16px;line-height:1.45;color:#2f4d53;text-wrap:pretty;"><strong style="color:#1f3d44;">Reach 25 full days</strong> to reveal this month’s surprise. That’s one grace day each week.</div></div>
       </div>
-      <div style="font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#5b7479;margin-top:22px;">Your five habits</div>
+      <div style="font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#5b7479;margin-top:22px;">Your habits</div>
+      <div style="font-size:14px;line-height:1.5;color:#5b7479;margin-top:8px;text-wrap:pretty;">New to this? Start with 3 you can do on a busy day, and add more as they stick — small and daily beats big and rare. Set a habit to <strong style="color:#3d5a60;">weekly</strong> if once a week is the honest aim.</div>
     </sc-if>
 
     <sc-if value="{{ isChoice }}" hint-placeholder-val="{{ false }}">
@@ -61,15 +62,16 @@ input::placeholder{color:#6b8387;}
       <div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:{{ fieldsGap }};">
           <sc-for list="{{ fields }}" as="f" hint-placeholder-count="5">
-            <label style="display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #cfdcd8;border-radius:14px;padding:0 16px;">
+            <div style="display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #cfdcd8;border-radius:14px;padding:0 10px 0 16px;">
               <span style="{{ f.dot }}"></span>
               <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" maxlength="40" style="flex:1;min-width:0;border:none;background:transparent;font-family:inherit;font-size:17px;font-weight:500;color:#1f3d44;padding:18px 0;">
-            </label>
+              <button type="button" onClick="{{ f.toggleCadence }}" aria-label="How often this habit repeats" style="{{ f.cadStyle }}">{{ f.cadLabel }}</button>
+            </div>
           </sc-for>
         </div>
         <button onClick="{{ save }}" disabled="{{ cantSave }}" style="position:relative;z-index:2;margin-top:22px;width:100%;padding:18px;background:{{ saveBg }};color:{{ saveColor }};border:1px solid {{ saveBorder }};border-radius:999px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 6px 24px rgba(31,61,68,.16);">{{ saveLabel }}</button>
         <sc-if value="{{ cantSave }}" hint-placeholder-val="{{ true }}">
-          <div style="font-size:14px;color:#5b7479;text-align:center;margin-top:10px;">Edit and add habits to begin</div>
+          <div style="font-size:14px;color:#5b7479;text-align:center;margin-top:10px;">Add at least 3 habits to begin</div>
         </sc-if>
         <sc-if value="{{ canCancel }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ cancel }}" style="margin-top:8px;width:100%;padding:14px;background:none;border:none;color:#5b7479;font-family:inherit;font-size:15px;cursor:pointer;">Cancel</button>
@@ -97,6 +99,10 @@ const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
 const dim = (y, m) => new Date(y, m + 1, 0).getDate();
 const dot = c => 'width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + c + ';box-shadow:0 0 10px ' + c + ';';
 const go = p => { window.location.hash = p; };
+// habits carry a cadence (daily/weekly). Old data has none → treat every habit as daily.
+const toDraft = (habits, cad) => (habits || []).map((v, i) => ({ v, c: (cad && cad[i]) === 'weekly' ? 'weekly' : 'daily' }));
+const pad5 = arr => { const a = (arr || []).slice(0, 5); while (a.length < 5) a.push({ v: '', c: 'daily' }); return a; };
+const cadStyle = c => 'flex:0 0 auto;padding:7px 12px;border-radius:999px;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;cursor:pointer;border:1px solid ' + (c === 'weekly' ? '#2f8a99' : '#d6e2df') + ';background:' + (c === 'weekly' ? '#2f8a99' : '#f1f4f1') + ';color:' + (c === 'weekly' ? '#fbf9f3' : '#5b7479') + ';';
 // install prompt: Chrome fires this early, so catch it at load
 if (!window.__fhtInstall) { window.__fhtInstall = { e: null }; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__fhtInstall.e = e; }); }
 const platform = () => {
@@ -116,10 +122,10 @@ class Component extends DCLogic {
     const cur = mk(today0()), keys = Object.keys(data.months).sort();
     const editing = (window.location.hash || '').indexOf('edit') >= 0;
     let mode, draft = null;
-    if (editing && data.months[cur]) { mode = 'edit'; draft = [...data.months[cur].habits]; }
+    if (editing && data.months[cur]) { mode = 'edit'; draft = pad5(toDraft(data.months[cur].habits, data.months[cur].cadence)); }
     else if (data.months[cur]) mode = 'redirect';
     else if (keys.length) mode = 'choice';
-    else { mode = 'first'; draft = ['45 min workout', 'No phone after 8 pm', '', '', '']; }
+    else { mode = 'first'; draft = pad5(toDraft(['45 min workout', 'No phone after 8 pm', '', '', ''], null)); }
     this.state = { data, mode, draft };
   }
   componentDidMount() {
@@ -128,9 +134,21 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { clearTimeout(this.installTimer); }
   prevKey() { const keys = Object.keys(this.state.data.months).sort().filter(k => k < mk(today0())); return keys[keys.length - 1]; }
-  commit(habits) {
+  commit(habits, cadence, idxMap) {
     const data = { ...this.state.data, months: { ...this.state.data.months } }, cur = mk(today0());
-    data.months[cur] = { days: {}, ...(data.months[cur] || {}), habits };
+    const existing = data.months[cur] || { days: {} };
+    let days = existing.days || {};
+    // editing can reorder/drop slots — carry each day's ticks to their habit's new position
+    if (idxMap) {
+      const nd = {};
+      for (const dn of Object.keys(days)) {
+        const d = days[dn], nt = {};
+        idxMap.forEach((oldI, newI) => { if (d.ticks && d.ticks[oldI]) nt[newI] = true; });
+        nd[dn] = { ...d, ticks: nt };
+      }
+      days = nd;
+    }
+    data.months[cur] = { ...existing, days, habits, cadence };
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     go(TRACKER);
   }
@@ -138,30 +156,42 @@ class Component extends DCLogic {
     const { mode, draft, data } = this.state, t = today0(), name = MONTHS[t.getMonth()], season = SEASON[t.getMonth()];
     const pk = this.prevKey(), prev = pk ? data.months[pk] : null;
     const need = 25;
-    const cantSave = !draft || draft.some(v => !v.trim());
-    let kicker = '', title = 'Five habits. Thirty days.', body = '';
+    const filled = (draft || []).filter(f => f.v.trim());
+    const cantSave = filled.length < 3;
+    // a day is "full" when its DAILY habits are all ticked; weekly habits never gate a full day
+    const isDaily = (mm, j) => !(mm.cadence && mm.cadence[j] === 'weekly');
+    let kicker = '', title = 'Your habits. Thirty days.', body = '';
     if (mode === 'choice') {
       let summary = '';
       if (prev) {
         const [y, mo] = pk.split('-').map(Number); let full = 0;
-        for (let d = 1; d <= dim(y, mo - 1); d++) { const dd = prev.days[d]; if (dd && prev.habits.every((_, j) => dd.ticks[j])) full++; }
+        for (let d = 1; d <= dim(y, mo - 1); d++) { const dd = prev.days[d]; if (dd && prev.habits.every((_, j) => !isDaily(prev, j) || dd.ticks[j])) full++; }
         summary = 'Last month you drew ' + full + ' kolam' + (full === 1 ? '' : 's') + (prev.harvested ? ' and revealed your ' + MONTHS[mo - 1] + ' ' + ANIMAL[mo - 1] + '.' : '.');
       }
       kicker = 'New month · ' + season + ' season'; title = 'Welcome to ' + name;
-      body = summary + ' A new hidden pattern begins today. Keep last month\u2019s five, or choose new ones.';
+      body = summary + ' A new hidden pattern begins today. Keep last month\u2019s habits, or choose new ones.';
     }
-    if (mode === 'edit') { kicker = 'Edit habits · ' + name; title = 'Your five for ' + name; body = 'Rename or swap any habit. Ticks you have already made stay with their slot.'; }
+    if (mode === 'edit') { kicker = 'Edit habits · ' + name; title = 'Your habits for ' + name; body = 'Rename, add or remove — keep 3 to 5. Ticks you’ve already made stay with their habit.'; }
     return {
       isReady: mode !== 'redirect', isChoice: mode === 'choice', isForm: mode === 'first' || mode === 'edit' || mode === 'newedit', isFirst: mode === 'first', fieldsGap: mode === 'first' ? '10px' : '24px',
       bgSeed: t.getFullYear() * 400 + t.getMonth() * 31 + t.getDate(),
       kicker, hasKicker: !!kicker, title, body, hasBody: !!body,
-      prevHabits: prev ? prev.habits.map((label, i) => ({ label, dot: dot(HCOL[i]) })) : [],
-      keep: () => prev && this.commit([...prev.habits]),
-      choose: () => this.setState({ mode: 'newedit', draft: prev ? [...prev.habits] : ['', '', '', '', ''] }),
-      fields: (draft || []).map((v, i) => ({ value: v, placeholder: PH[i], dot: dot(HCOL[i]), onChange: e => { const d = [...this.state.draft]; d[i] = e.target.value; this.setState({ draft: d }); } })),
+      prevHabits: prev ? prev.habits.map((label, i) => ({ label: label + ((prev.cadence && prev.cadence[i] === 'weekly') ? '  ·  weekly' : ''), dot: dot(HCOL[i]) })) : [],
+      keep: () => prev && this.commit([...prev.habits], prev.cadence ? [...prev.cadence] : prev.habits.map(() => 'daily')),
+      choose: () => this.setState({ mode: 'newedit', draft: pad5(prev ? toDraft(prev.habits, prev.cadence) : []) }),
+      fields: (draft || []).map((f, i) => ({
+        value: f.v, placeholder: PH[i], dot: dot(HCOL[i]),
+        onChange: e => { const d = [...this.state.draft]; d[i] = { ...d[i], v: e.target.value }; this.setState({ draft: d }); },
+        cadLabel: f.c === 'weekly' ? 'Weekly' : 'Daily', cadStyle: cadStyle(f.c),
+        toggleCadence: () => { const d = [...this.state.draft]; d[i] = { ...d[i], c: d[i].c === 'weekly' ? 'daily' : 'weekly' }; this.setState({ draft: d }); },
+      })),
       cantSave, saveBg: cantSave ? '#e3ece9' : '#1f3d44', saveColor: cantSave ? '#6b8387' : '#fbf9f3', saveBorder: cantSave ? '#cfdcd8' : '#1f3d44',
       saveLabel: mode === 'edit' ? 'Save habits' : 'Begin',
-      save: () => { if (!cantSave) this.commit(draft.map(v => v.trim())); },
+      save: () => {
+        if (cantSave) return;
+        const picked = (draft || []).map((f, i) => ({ v: f.v.trim(), c: f.c, i })).filter(f => f.v);
+        this.commit(picked.map(f => f.v), picked.map(f => f.c), mode === 'edit' ? picked.map(f => f.i) : null);
+      },
       canCancel: mode === 'edit' || mode === 'newedit',
       cancel: () => { if (mode === 'edit') go(TRACKER); else this.setState({ mode: 'choice', draft: null }); },
       showInstall: !!this.state.install,
