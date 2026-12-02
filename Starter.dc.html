@@ -60,7 +60,23 @@ input::placeholder{color:#6b8387;}
 
     <sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
       <div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:{{ fieldsGap }};">
+        <div style="margin-top:20px;border:1px solid #d6e2df;border-radius:14px;background:#ffffff;overflow:hidden;">
+          <button type="button" onClick="{{ toggleTips }}" aria-expanded="{{ tipsOpen }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;">
+            <span style="font-size:15px;font-weight:700;color:#1f3d44;">How to pick habits that stick</span>
+            <span style="font-size:13px;color:#2f8a99;font-weight:700;flex:0 0 auto;">{{ tipsToggleLabel }}</span>
+          </button>
+          <sc-if value="{{ tipsOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:2px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:#2f4d53;text-wrap:pretty;">
+              <div><strong style="color:#1f3d44;">Pass the busy-day test.</strong> Pick ones you could do on your worst day — “walk 20 min,” not “run 10k.” You can always grow them.</div>
+              <div><strong style="color:#1f3d44;">Mix easy and hard.</strong> A couple of easy wins plus one stretch beats five hard ones — you don’t have to nail them all to make progress.</div>
+              <div><strong style="color:#1f3d44;">Be specific.</strong> “2L water” beats “drink more”; a number tells you when you’re done.</div>
+              <div><strong style="color:#1f3d44;">Attach each to something you already do.</strong> After coffee, before bed, when you pick up your phone — an existing cue is the strongest trigger.</div>
+              <div><strong style="color:#1f3d44;">Weekly is allowed.</strong> If daily isn’t honest, set it to weekly rather than failing it every day.</div>
+              <div><strong style="color:#1f3d44;">You get grace.</strong> 25 of 30 days earns the reveal — rest days are built in.</div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
           <sc-for list="{{ fields }}" as="f" hint-placeholder-count="5">
             <div style="display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #cfdcd8;border-radius:14px;padding:0 10px 0 16px;">
               <span style="{{ f.dot }}"></span>
@@ -194,6 +210,8 @@ class Component extends DCLogic {
       },
       canCancel: mode === 'edit' || mode === 'newedit',
       cancel: () => { if (mode === 'edit') go(TRACKER); else this.setState({ mode: 'choice', draft: null }); },
+      tipsOpen: !!this.state.tipsOpen, tipsToggleLabel: this.state.tipsOpen ? 'Hide' : 'Show',
+      toggleTips: () => this.setState({ tipsOpen: !this.state.tipsOpen }),
       showInstall: !!this.state.install,
       skipInstall: () => this.setState({ install: false }),
     };
