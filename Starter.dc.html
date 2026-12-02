@@ -60,10 +60,13 @@ input::placeholder{color:#6b8387;}
 
     <sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
       <div>
-        <div style="margin-top:20px;border:1px solid #d6e2df;border-radius:14px;background:#ffffff;overflow:hidden;">
+        <div style="margin-top:20px;border:1px solid #9fcdd4;border-radius:14px;background:#e9f3f4;overflow:hidden;">
           <button type="button" onClick="{{ toggleTips }}" aria-expanded="{{ tipsOpen }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;">
-            <span style="font-size:15px;font-weight:700;color:#1f3d44;">How to pick habits that stick</span>
-            <span style="font-size:13px;color:#2f8a99;font-weight:700;flex:0 0 auto;">{{ tipsToggleLabel }}</span>
+            <span style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f8a99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"></path></svg>
+              <span style="font-size:15px;font-weight:700;color:#1f3d44;">How to pick habits that stick</span>
+            </span>
+            <span style="font-size:12px;color:#fbf9f3;background:#2f8a99;font-weight:700;flex:0 0 auto;padding:6px 12px;border-radius:999px;">{{ tipsToggleLabel }}</span>
           </button>
           <sc-if value="{{ tipsOpen }}" hint-placeholder-val="{{ false }}">
             <div style="padding:2px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:#2f4d53;text-wrap:pretty;">
