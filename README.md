@@ -91,8 +91,8 @@ Post your progress with **#5habits30days**. `icons/share.gif` is an animated ima
 
 ## Feedback
 
-Found a bug, or have an idea? [Contact the creator](https://welearnwegrow.bio/). Notes on how you're using it are welcome too.
+Found a bug, or have an idea? [Contact the creator](https://welearnwegrow.github.io/about/). Notes on how you're using it are welcome too.
 
 ---
 
-Made by [We Learn, We Grow](https://welearnwegrow.bio/) · 2026 · Licensed under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)
+Made by [We Learn, We Grow](https://welearnwegrow.github.io/about/) · 2026 · Licensed under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)
