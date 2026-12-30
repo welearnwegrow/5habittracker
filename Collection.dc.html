@@ -147,7 +147,8 @@ input::placeholder{color:#a3b5b2;}
           </sc-for>
           <p style="font-size:20px;font-weight:800;line-height:1.3;color:#226f7c;margin:2px 0 0;text-wrap:balance;">{{ awMoral }}</p>
         </div>
-        <button onClick="{{ closeAwaken }}" style="margin-top:22px;width:100%;padding:18px;background:#1f3d44;color:#fbf9f3;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;">{{ awButton }}</button>
+        <a href="{{ awShare }}" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;margin-top:22px;width:100%;padding:18px;background:#1f7a4d;color:#ffffff;border-radius:999px;text-align:center;font-weight:700;font-size:16px;">Share on WhatsApp</a>
+        <button onClick="{{ closeAwaken }}" style="margin-top:10px;width:100%;padding:18px;background:#1f3d44;color:#fbf9f3;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;">{{ awButton }}</button>
       </div>
     </div>
   </div>
@@ -204,13 +205,19 @@ const rarityOf = (y, nth, seed, open) => {
   if (!open && nth % 7 === 0) return 'legendary'; if (!open && nth % 3 === 0) return 'rare';
   return r < 0.05 ? 'legendary' : r < 0.2 ? 'rare' : 'common';
 };
+// opens WhatsApp with a message the person can edit; counts daily habits only, since a full day needs just those
+const shareLink = m => {
+  const n = m.habits.filter((_, j) => isDaily(m, j)).length;
+  const text = 'I just built ' + (['', 'one', 'two', 'three', 'four', 'five'][n] || n) + (n === 1 ? ' habit' : ' habits') + ' for one month. Try it too: https://welearnwegrow.github.io/5habittracker/';
+  return 'https://wa.me/?text=' + encodeURIComponent(text);
+};
 function monthInfo(data, k) {
   const m = data.months[k], [y, mo] = k.split('-').map(Number), s = SEASONS[mo - 1], nd = dim(y, mo - 1);
   const cr = mulberry32(y * 100 + mo + 17), species = s.animal;
   const kolams = {}, list = [];
   if (m) { let idx = 0; for (let dn = 1; dn <= nd; dn++) if (isDone(m, dn)) { idx++; const seed = y * 10000 + mo * 100 + dn, rarity = rarityOf(y, idx, seed); const kk = { seed, rarity, idx, day: dn }; kolams[dn] = kk; list.push(kk); } }
   const need = 25, full = list.length;
-  return { k, m, y, mo, s, nd, kolams, list, full, need, ready: full >= need, harvested: !!(m && m.harvested), creature: { species, name: (m && m.avatarName) || '', seed: y * 100 + mo } };
+  return { k, m, y, mo, s, nd, kolams, list, full, need, ready: full >= need, harvested: !!(m && m.harvested), creature: { species, seed: y * 100 + mo } };
 }
 const go = p => { window.location.hash = p; };
 
@@ -286,7 +293,7 @@ class Component extends DCLogic {
     if (isCur) { const left = info.nd - t.getDate() + (info.kolams[t.getDate()] ? 0 : 1); progressNote = toGo ? toGo + ' to go \u00b7 ' + left + ' day' + (left === 1 ? '' : 's') + ' left' : 'Ready to reveal'; }
     else if (k > curK) progressNote = '';
     else progressNote = info.ready ? 'Ready to reveal' : 'Month ended';
-    const named = !!info.creature.name, sp = info.creature.species;
+    const sp = info.creature.species;
     // collection: 12 slots from the first month they used the app
     const [fy, fm] = keys[0].split('-').map(Number), shelf = [];
     let found = 0;
@@ -305,7 +312,7 @@ class Component extends DCLogic {
       cells, full: Math.min(info.full, 31), pct: Math.min(100, Math.round(info.full / 25 * 100)), progressNote,
       isRevealed: info.harvested, notRevealed: !info.harvested, canReveal: info.ready && !info.harvested,
       revealLabel: 'Reveal your ' + MONTHS[info.mo - 1] + ' surprise', reveal: () => this.reveal(k),
-      species: sp, animalSeed: info.creature.seed, animalLine: (named ? info.creature.name + ', your ' + sp : 'Your ' + sp) + ' \u00b7 read its tale',
+      species: sp, animalSeed: info.creature.seed, animalLine: 'Your ' + sp + ' \u00b7 read its tale',
       viewAnimal: () => this.setState({ awaken: info, fresh: false }),
       shelf, foundLabel: found + ' of 12 found',
     });
@@ -315,9 +322,9 @@ class Component extends DCLogic {
         awKicker: MONTHS[awaken.mo - 1] + ' ' + awaken.y,
         awSpecies: cr.species, awSeed: cr.seed,
         awReveal: fresh ? String(this.state.awId) : '0', awDelay: fresh ? '2.6s' : '0s',
-        // names given before the tales arrived are kept
-        awTitle: cr.name || nm, awSub: (cr.name ? 'Your ' + cr.species + ' \u00b7 ' : '') + 'Earned with ' + awaken.full + ' full days',
+        awTitle: nm, awSub: 'Earned with ' + awaken.full + ' full days',
         awTale: t.tale.map(text => ({ text })), awMoral: t.moral,
+        awShare: shareLink(awaken.m),
         awButton: fresh ? 'Keep in collection' : 'Close', closeAwaken: () => this.setState({ awaken: null, fresh: false }),
       });
     }
