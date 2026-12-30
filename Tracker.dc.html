@@ -253,7 +253,7 @@ function monthInfo(data, k) {
     kolams[dn] = { seed, rarity, day: dn };
   }
   const need = 25;
-  return { m, y, mo, nd, kolams, full, need, ready: full >= need, harvested: !!(m && m.harvested), name: (m && m.avatarName) || '' };
+  return { m, y, mo, nd, kolams, full, need, ready: full >= need, harvested: !!(m && m.harvested) };
 }
 const go = p => { window.location.hash = p; };
 const APP_URL = 'https://welearnwegrow.github.io/5habittracker/';

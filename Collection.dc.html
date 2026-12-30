@@ -210,7 +210,7 @@ function monthInfo(data, k) {
   const kolams = {}, list = [];
   if (m) { let idx = 0; for (let dn = 1; dn <= nd; dn++) if (isDone(m, dn)) { idx++; const seed = y * 10000 + mo * 100 + dn, rarity = rarityOf(y, idx, seed); const kk = { seed, rarity, idx, day: dn }; kolams[dn] = kk; list.push(kk); } }
   const need = 25, full = list.length;
-  return { k, m, y, mo, s, nd, kolams, list, full, need, ready: full >= need, harvested: !!(m && m.harvested), creature: { species, name: (m && m.avatarName) || '', seed: y * 100 + mo } };
+  return { k, m, y, mo, s, nd, kolams, list, full, need, ready: full >= need, harvested: !!(m && m.harvested), creature: { species, seed: y * 100 + mo } };
 }
 const go = p => { window.location.hash = p; };
 
@@ -286,7 +286,7 @@ class Component extends DCLogic {
     if (isCur) { const left = info.nd - t.getDate() + (info.kolams[t.getDate()] ? 0 : 1); progressNote = toGo ? toGo + ' to go \u00b7 ' + left + ' day' + (left === 1 ? '' : 's') + ' left' : 'Ready to reveal'; }
     else if (k > curK) progressNote = '';
     else progressNote = info.ready ? 'Ready to reveal' : 'Month ended';
-    const named = !!info.creature.name, sp = info.creature.species;
+    const sp = info.creature.species;
     // collection: 12 slots from the first month they used the app
     const [fy, fm] = keys[0].split('-').map(Number), shelf = [];
     let found = 0;
@@ -305,7 +305,7 @@ class Component extends DCLogic {
       cells, full: Math.min(info.full, 31), pct: Math.min(100, Math.round(info.full / 25 * 100)), progressNote,
       isRevealed: info.harvested, notRevealed: !info.harvested, canReveal: info.ready && !info.harvested,
       revealLabel: 'Reveal your ' + MONTHS[info.mo - 1] + ' surprise', reveal: () => this.reveal(k),
-      species: sp, animalSeed: info.creature.seed, animalLine: (named ? info.creature.name + ', your ' + sp : 'Your ' + sp) + ' \u00b7 read its tale',
+      species: sp, animalSeed: info.creature.seed, animalLine: 'Your ' + sp + ' \u00b7 read its tale',
       viewAnimal: () => this.setState({ awaken: info, fresh: false }),
       shelf, foundLabel: found + ' of 12 found',
     });
@@ -315,8 +315,7 @@ class Component extends DCLogic {
         awKicker: MONTHS[awaken.mo - 1] + ' ' + awaken.y,
         awSpecies: cr.species, awSeed: cr.seed,
         awReveal: fresh ? String(this.state.awId) : '0', awDelay: fresh ? '2.6s' : '0s',
-        // names given before the tales arrived are kept
-        awTitle: cr.name || nm, awSub: (cr.name ? 'Your ' + cr.species + ' \u00b7 ' : '') + 'Earned with ' + awaken.full + ' full days',
+        awTitle: nm, awSub: 'Earned with ' + awaken.full + ' full days',
         awTale: t.tale.map(text => ({ text })), awMoral: t.moral,
         awButton: fresh ? 'Keep in collection' : 'Close', closeAwaken: () => this.setState({ awaken: null, fresh: false }),
       });
