@@ -14,7 +14,7 @@
 
 1. **Choose five habits** for the month. Keep them small enough to do on a busy day: walk for 20 minutes, read 10 pages, drink water before coffee.
 2. **Tick them off each day.** Use the arrows to move between days, or open **Your Dashboard** (the four-tile icon) to see the whole month, your progress toward 25 days, and jump to any day.
-3. **Complete all five, and a kolam appears.** Each design is generated from that day's date. Some days you'll draw a rare or legendary one, with more dots, more rings and more colour.
+3. **Complete all five, and a kolam appears.** Each one is generated from that day's date, so no two dates are alike. Some days you'll draw a rare or legendary one, with more dots, more rings and more colour.
 4. **Reach 25 full days in the month** and that month's surprise is revealed: an animal that draws itself and comes to life. There are twelve, one for each month, each with a short tale from the Jataka and what it might teach. The aim is 30 days, but 25 is enough, so you have a grace day each week. Which one you get stays a surprise until you get there.
 5. **Start fresh each month.** Keep the same five habits or choose new ones. Every kolam and animal you've earned stays in **Your collection**, on Your Dashboard.
 

@@ -285,6 +285,15 @@
     }
     return loops;
   }
+  // The border of 24 beads is what makes every date's kolam its own. Twelve beads, repeated by a half turn,
+  // each come in three kinds, giving 3^12 = 531,441 borders. Multiplying the day number by a number that
+  // shares no factor with 3 shuffles the order without ever giving two days the same border.
+  function dayBeads(seed) {
+    const day = Math.round(Date.UTC(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100) / 864e5), N = 531441;
+    let n = ((day % N + N) % N) * 196613 % N; const out = [];
+    for (let i = 0; i < 12; i++) { out.push(n % 3); n = Math.floor(n / 3); }
+    return out;
+  }
   // Every part carries the slice [a, b] of the drawing time in which it appears.
   function kolamSVG(seed, rarity) {
     const rnd = rng(seed * 7 + 3), pick = a => a[Math.floor(rnd() * a.length)], leg = rarity === 'legendary', rare = rarity !== 'common';
@@ -292,7 +301,7 @@
     const [shape, size] = pick(leg ? [['diamond', 3], ['square', 5], ['square', 5]] : rare ? [['diamond', 3], ['square', 4], ['square', 4], ['square', 5]] : [['diamond', 2], ['square', 3], ['square', 4], ['square', 4]]);
     const cells = [], h0 = shape === 'square' ? (size - 1) / 2 : size;
     for (let y = -h0; y <= h0; y++) for (let x = -h0; x <= h0; x++) if (shape === 'square' || Math.abs(x) + Math.abs(y) <= size) cells.push([x + 0, y + 0]);
-    const turns = pick([4, 4, 2]), reach = (shape === 'square' ? h0 * 1.4142 : size) + .62, most = 1 + Math.floor(rnd() * 3);
+    const turns = pick(rare ? [4, 4, 2] : [4, 2, 2]), reach = (shape === 'square' ? h0 * 1.4142 : size) + .62, most = 1 + Math.floor(rnd() * 4);
     let loops, best = 1e9; // a few continuous loops, as few as this design asks for
     for (let i = 0; i < 30; i++) { const w = weave(cells, turns, rnd, .5 + rnd() * .35); if (w.length < best) { best = w.length; loops = w; } if (best <= most) break; }
     const scheme = pick([[M, LF], [LF, A], [A, LF], [M, A], [LF, M]]), [f1, f2] = scheme, accent = leg ? Y : LF;
@@ -311,16 +320,16 @@
         ring(N, r1, (i, x, y, an, u) => pop(fe, .72 + u * .2, .8 + u * .2, x, y, an), .5);
       }
       ring(n, r0, (i, x, y, an, u) => pop(p(kind === 'eye' ? round : pet, i % 2 ? f2 : f1, T, 6.5) + (kind === 'eye' ? c(0, -h * .55, wd * .2, P, T, 4) : p(`M0 ${-h * .2} L0 ${-h * .6}`, 0, i % 2 ? P : T, 4.5)), end + u * .16, end + .08 + u * .16, x, y, an));
-      if (!leg) ring(n, r0 + h + 12, (i, x, y, an, u) => pop(c(0, 0, 6.5, i % 2 ? A : LF, T, 4), .84 + u * .1, .9 + u * .1, x, y, 0), .5);
       parts.push(`<circle data-f="${end - .06},${end}" r="${r0 + 4}" fill="#fbf9f3"/>`);
       line(`M0 ${-r0 - 4} A${r0 + 4} ${r0 + 4} 0 1 1 -.1 ${-r0 - 4}`, T, 7.5, end - .08, end);
     }
     // four corner motifs fill the gaps between the diamond and the circle
-    const cr = R * .84, ck = R / 212, corner = pick(['sprig', 'lotus', 'bud']);
+    const cr = R * .84, ck = R / 212, corner = pick(['sprig', 'lotus', 'bud', 'pair', 'bead']);
     const lf = (a, q, f) => `<g transform="rotate(${a}) scale(${q})">${p('M0 0 C-19 -13 -19 -40 0 -58 C19 -40 19 -13 0 0 Z', f, T, 7)}${p('M0 -14 L0 -34', 0, f === P ? L : P, 4.5)}</g>`;
-    const cm = `<g transform="scale(${ck.toFixed(3)}) translate(0 18)">` + (corner === 'sprig' ? lf(-52, .85, f1) + lf(52, .85, f1) + lf(0, 1, f2) : corner === 'lotus' ? lf(-66, .75, f1) + lf(66, .75, f1) + lf(-33, .95, f2) + lf(33, .95, f2) + lf(0, 1.05, P) : lf(0, 1.15, f2) + c(-28, -20, 8, accent, T, 5) + c(28, -20, 8, accent, T, 5)) + '</g>';
+    const cm = `<g transform="scale(${ck.toFixed(3)}) translate(0 18)">` + (corner === 'sprig' ? lf(-52, .85, f1) + lf(52, .85, f1) + lf(0, 1, f2) : corner === 'lotus' ? lf(-66, .75, f1) + lf(66, .75, f1) + lf(-33, .95, f2) + lf(33, .95, f2) + lf(0, 1.05, P) : corner === 'pair' ? lf(-34, 1, f1) + lf(34, 1, f2) + c(0, -56, 8, accent, T, 5) : corner === 'bead' ? c(0, -14, 15, f1, T, 6) + c(0, -14, 5, T) + c(0, -44, 9, f2, T, 5) + c(0, -64, 5, T) : lf(0, 1.15, f2) + c(-28, -20, 8, accent, T, 5) + c(28, -20, 8, accent, T, 5)) + '</g>';
     [0, 1, 2, 3].forEach(i => { const an = i * 90 + gap, x = cr * S(an * Math.PI / 180), y = -cr * Math.cos(an * Math.PI / 180); pop(cm, end - .24 + i * .035, end - .14 + i * .035, x, y, an); });
-    if (!rare) ring(24, 238, (i, x, y, an, u) => pop(i % 3 ? c(0, 0, 4.5, A) : c(0, 0, 8, accent, T, 5), .8 + u * .12, .87 + u * .12, x, y, 0));
+    const beads = dayBeads(seed), bs = leg ? .8 : 1; // on the inner circle for legendary days, around the edge otherwise
+    ring(24, leg ? R + 12 : rare ? R + 78 : 238, (i, x, y, an, u) => { const b = beads[i % 12]; pop(b === 0 ? c(0, 0, 4.5 * bs, T) : c(0, 0, 8.5 * bs, b === 1 ? LF : P, T, 4.5 * bs), .84 + u * .1, .9 + u * .1, x, y, 0); });
     // the weave: tint, then line, then dots
     parts.push(`<path data-f="${end - .3},${end - .2}" d="${loops.join(' ')}" fill="${f1}" fill-rule="evenodd" transform="${tr}"/>`);
     const span = end - .36; loops.forEach((d, i) => line(d, T, sw.toFixed(1), +(.08 + span * i / loops.length).toFixed(3), +(.08 + span * (i + 1) / loops.length).toFixed(3), tr));
