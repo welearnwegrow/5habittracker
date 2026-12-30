@@ -14,8 +14,8 @@
 
 1. **Choose five habits** for the month. Keep them small enough to do on a busy day: walk for 20 minutes, read 10 pages, drink water before coffee.
 2. **Tick them off each day.** Use the arrows to move between days, or open **Your Dashboard** (the four-tile icon) to see the whole month, your progress toward 25 days, and jump to any day.
-3. **Complete all five, and a kolam appears.** Each one is generated from that day's date, so no two are alike. Some days you'll draw a rare or legendary one, with more rings, more colour and finer symmetry.
-4. **Reach 25 full days in the month** and that month's surprise is revealed: an animal that draws itself and comes to life. There are twelve, one for each month, all from Indian folk art. The aim is 30 days, but 25 is enough, so you have a grace day each week. Which one you get stays a surprise until you get there.
+3. **Complete all five, and a kolam appears.** Each one is generated from that day's date, so no two dates are alike. Every fifth full day in a month brings a rare one, and every tenth a legendary one, with more dots, more rings and more colour.
+4. **Reach 25 full days in the month** and that month's surprise is revealed: an animal that draws itself and comes to life. There are twelve, one for each month, each with a short tale from the Jataka and what it might teach. The aim is 30 days, but 25 is enough, so you have a grace day each week. Which one you get stays a surprise until you get there.
 5. **Start fresh each month.** Keep the same five habits or choose new ones. Every kolam and animal you've earned stays in **Your collection**, on Your Dashboard.
 
 A new quote appears each day, from people like Wangari Maathai, Rabindranath Tagore, Thich Nhat Hanh and Nelson Mandela, and from proverbs around the world.
@@ -25,6 +25,10 @@ A new quote appears each day, from people like Wangari Maathai, Rabindranath Tag
 A kolam is a design drawn each morning at the threshold of a home in South India, traditionally in rice flour. It's made by hand, in a few minutes, and it's gone by evening. It is a daily practice and a small act of care that you repeat, not something you make once and keep.
 
 That felt like the right way to think about habits. You don't build one big result. You make something small, every day, and over a month those small things add up to a pattern.
+
+## The animals and their tales
+
+Each monthly animal comes with a short retelling of a Jataka tale, a Buddhist story preserved in Pali. The retellings and closing lines are our own. The tales, translators and other sources are listed on the About screen under **Acknowledgements and sources**.
 
 ## Why it works
 
@@ -73,7 +77,7 @@ Tap **Want company?** under your notes to join the **#5habits30days** WhatsApp g
 | `About.dc.html` | The About screen |
 | `InstallGuide.dc.html` | Add-to-home-screen steps for each phone and browser, and the QR code on computers |
 | `support.js` | The small runtime that loads and runs the `.dc.html` screens |
-| `avatars.js` | The generative kolams and the twelve animated monthly animals |
+| `avatars.js` | The generative kolams and the twelve animated monthly animals, drawn as SVG |
 | `manifest.json` | App name and colours for the home screen |
 | `icons/` | Owl app icons, and the share image (`share.png`) and animation (`share.gif`) |
 
