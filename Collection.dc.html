@@ -196,11 +196,19 @@ const dim = (y, m) => new Date(y, m + 1, 0).getDate();
 // weekly habits never gate a full day; only the daily ones do
 const isDaily = (m, j) => !(m && m.cadence && m.cadence[j] === 'weekly');
 const isDone = (m, dn) => { const d = m && m.days[dn]; if (!d) return false; if (!m.habits.some((_, j) => isDaily(m, j))) return false; return m.habits.every((_, j) => !isDaily(m, j) || d.ticks[j]); };
+// how special the nth full day's kolam is: every 5th is rare, every 10th legendary.
+// Months before 2027 keep the earlier rule (every 3rd, every 7th, plus chance), so kolams already earned keep their rank.
+const rarityOf = (y, nth, seed, open) => {
+  if (y >= 2027) return nth % 10 === 0 ? 'legendary' : nth % 5 === 0 ? 'rare' : 'common';
+  const r = mulberry32(seed)();
+  if (!open && nth % 7 === 0) return 'legendary'; if (!open && nth % 3 === 0) return 'rare';
+  return r < 0.05 ? 'legendary' : r < 0.2 ? 'rare' : 'common';
+};
 function monthInfo(data, k) {
   const m = data.months[k], [y, mo] = k.split('-').map(Number), s = SEASONS[mo - 1], nd = dim(y, mo - 1);
   const cr = mulberry32(y * 100 + mo + 17), species = s.animal;
   const kolams = {}, list = [];
-  if (m) { let idx = 0; for (let dn = 1; dn <= nd; dn++) if (isDone(m, dn)) { idx++; const seed = y * 10000 + mo * 100 + dn, r = mulberry32(seed)(); let rarity = 'common'; if (idx % 7 === 0) rarity = 'legendary'; else if (idx % 3 === 0) rarity = 'rare'; else if (r < 0.05) rarity = 'legendary'; else if (r < 0.2) rarity = 'rare'; const kk = { seed, rarity, idx, day: dn }; kolams[dn] = kk; list.push(kk); } }
+  if (m) { let idx = 0; for (let dn = 1; dn <= nd; dn++) if (isDone(m, dn)) { idx++; const seed = y * 10000 + mo * 100 + dn, rarity = rarityOf(y, idx, seed); const kk = { seed, rarity, idx, day: dn }; kolams[dn] = kk; list.push(kk); } }
   const need = 25, full = list.length;
   return { k, m, y, mo, s, nd, kolams, list, full, need, ready: full >= need, harvested: !!(m && m.harvested), creature: { species, name: (m && m.avatarName) || '', seed: y * 100 + mo } };
 }
@@ -262,7 +270,7 @@ class Component extends DCLogic {
       const dJ = m ? m.habits.map((_, j) => j).filter(j => isDaily(m, j)) : [];
       const dTot = dJ.length || 1, dDone = dd ? dJ.filter(j => !!dd.ticks[j]).length : 0, frac = Math.min(1, dDone / dTot);
       const partial = !future && !kk && frac > 0;
-      const pseed = info.y * 10000 + info.mo * 100 + dn, pv = mulberry32(pseed)(), prar = pv < 0.05 ? 'legendary' : pv < 0.2 ? 'rare' : 'common';
+      const pseed = info.y * 10000 + info.mo * 100 + dn, prar = rarityOf(info.y, Object.keys(info.kolams).filter(x => +x < dn).length + 1, pseed, true);
       cells.push({
         n: dn, has: !!kk, partial, empty: !kk && !partial, rarity: kk ? kk.rarity : prar, seed: kk ? kk.seed : pseed, frac: String(frac),
         style: 'aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;' + (future ? 'background:transparent;border:1px solid #e8efed;' : 'cursor:pointer;background:' + (kk || partial ? '#fbf9f3' : '#ffffff') + ';border:' + (isT ? '1.5px solid #1f3d44' : '1px solid ' + (kk ? RCOL[kk.rarity] + '66' : partial ? RCOL[prar] + '40' : '#e3ece9')) + ';'),
