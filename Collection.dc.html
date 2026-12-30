@@ -127,6 +127,9 @@ input::placeholder{color:#a3b5b2;}
     </button>
     <div style="font-size:13px;line-height:1.5;color:#5b7479;text-align:center;margin-top:8px;text-wrap:pretty;">Life changes — so can these. Add, remove or reword a habit, or set one to weekly. Keep 3 to 5; ticks you’ve made stay with their habit.</div>
     <button type="button" onClick="{{ downloadCsv }}" style="margin-top:14px;width:100%;padding:15px;background:#ffffff;color:#1f3d44;border:1px solid #d6e2df;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;">Download CSV</button>
+    <sc-if value="{{ csvFailed }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="font-size:13px;line-height:1.5;color:#5b7479;text-align:center;margin-top:8px;">Your file could not be saved here.</div>
+    </sc-if>
   </div>
 </sc-if>
 
@@ -230,7 +233,7 @@ class Component extends DCLogic {
     this.redirect = !Object.keys(data.months).length;
     this.state = { data, awaken: null, awId: 0, fresh: false };
   }
-  componentDidMount() { if (this.redirect) go('start'); }
+  componentDidMount() { if (this.redirect) go('start'); else this.claudeDownloads(); }
   persist(data) { this.setState({ data }); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
   reveal(k) {
     const data = { ...this.state.data, months: { ...this.state.data.months } };
@@ -257,7 +260,28 @@ class Component extends DCLogic {
       });
     });
     const blob = new Blob(['\ufeff' + rows.map(r => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '5-habit-tracker.csv'; document.body.appendChild(a); a.click(); a.remove();
+    this.saveFile('5-habit-tracker.csv', blob);
+  }
+  // Inside Claude, a page can only save a file by asking Claude to do it. Everywhere else, an ordinary download link works.
+  claudeDownloads() {
+    if (!window.claude || typeof window.claude.use !== 'function') return null;
+    return this.downloads = this.downloads || window.claude.use('downloads');
+  }
+  async saveFile(filename, blob) {
+    const inClaude = this.claudeDownloads();
+    if (!inClaude) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    this.setState({ csvFailed: false });
+    try {
+      const downloads = await inClaude;
+      if (!downloads) throw new Error('unavailable');
+      await downloads.save({ filename, data: blob });
+    } catch (e) {
+      // 'declined' means the person chose Cancel, so there is nothing to report
+      if (!e || e.code !== 'declined') this.setState({ csvFailed: true });
+    }
   }
   renderVals() {
     const { data, awaken } = this.state, t = today0(), curK = mk(t);
@@ -329,6 +353,7 @@ class Component extends DCLogic {
       });
     }
     out.downloadCsv = () => this.downloadCsv();
+    out.csvFailed = !!this.state.csvFailed;
     out.goTrack = () => go('track'); out.goEdit = () => go('edit');
     return out;
   }
