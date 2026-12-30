@@ -130,24 +130,24 @@ input::placeholder{color:#a3b5b2;}
   </div>
 </sc-if>
 
-<!-- ============ REVEAL / NAME THE MONTH’S ANIMAL ============ -->
+<!-- ============ THE MONTH’S ANIMAL AND ITS TALE ============ -->
 <sc-if value="{{ hasAwaken }}" hint-placeholder-val="{{ false }}">
-  <div style="position:fixed;inset:0;z-index:50;background:#fbf9f3;display:flex;justify-content:center;animation:fadein .4s ease both;">
-    <div style="max-width:480px;width:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);">
-      <div style="text-align:center;">
-        <div style="font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#6b8387;">{{ awKicker }}</div>
+  <div role="dialog" aria-modal="true" aria-label="{{ awTitle }}" style="position:fixed;inset:0;z-index:50;background:#fbf9f3;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fadein .4s ease both;">
+    <div style="max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 24px calc(env(safe-area-inset-bottom) + 28px);">
+      <div style="text-align:center;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b7479;">{{ awKicker }}</div>
+      <div style="width:100%;max-width:330px;aspect-ratio:532/518;margin:14px auto 0;">
+        <x-import component-from-global-scope="avatar-canvas" from="./avatars.js" species="{{ awSpecies }}" seed="{{ awSeed }}" reveal="{{ awReveal }}" playing="true" hint-size="100%,100%" style="width:100%;height:100%;"></x-import>
       </div>
-      <div style="flex:1;min-height:300px;position:relative;margin:6px -22px;">
-        <x-import component-from-global-scope="avatar-canvas" from="./avatars.js" species="{{ awSpecies }}" rarity="legendary" seed="{{ awSeed }}" stage="creature" assemble="pattern" reveal="{{ awReveal }}" playing="true" density="1.5" hint-size="100%,100%" style="width:100%;height:100%;"></x-import>
-      </div>
-      <div style="text-align:center;animation:rise .7s {{ awDelay }} ease both;">
-        <div style="font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#2f8a99;">{{ awTitle }}</div>
-        <div style="font-size:15px;color:#6b8387;margin-top:8px;line-height:1.45;">{{ awSub }}</div>
-        <input value="{{ nameDraft }}" onChange="{{ setNameDraft }}" placeholder="{{ awPlaceholder }}" maxlength="32" autocomplete="off" style="margin-top:18px;width:100%;text-align:center;background:rgba(251,249,243,.9);border:1px solid #d6e2df;border-radius:16px;padding:17px 16px;color:#1f3d44;font-family:inherit;font-size:22px;font-weight:800;letter-spacing:-.02em;">
-        <button onClick="{{ saveName }}" disabled="{{ cantName }}" style="margin-top:12px;width:100%;padding:18px;background:#1f3d44;color:#fbf9f3;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;opacity:{{ nameOpacity }};">Keep in collection</button>
-        <sc-if value="{{ canClose }}" hint-placeholder-val="{{ false }}">
-          <button onClick="{{ closeAwaken }}" style="margin-top:6px;width:100%;padding:12px;background:none;border:none;color:#87999c;font-family:inherit;font-size:15px;cursor:pointer;">Close</button>
-        </sc-if>
+      <div style="animation:rise .7s {{ awDelay }} ease both;">
+        <h2 style="font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-align:center;margin:12px 0 0;">{{ awTitle }}</h2>
+        <div style="font-size:15px;color:#5b7479;text-align:center;margin-top:4px;">{{ awSub }}</div>
+        <div style="border-top:1px solid #dfe8e5;margin-top:18px;padding-top:18px;display:flex;flex-direction:column;gap:14px;">
+          <sc-for list="{{ awTale }}" as="pt" hint-placeholder-count="2">
+            <p style="font-size:17px;line-height:1.55;color:#2f4d53;margin:0;text-wrap:pretty;">{{ pt.text }}</p>
+          </sc-for>
+          <p style="font-size:20px;font-weight:800;line-height:1.3;color:#226f7c;margin:2px 0 0;text-wrap:balance;">{{ awMoral }}</p>
+        </div>
+        <button onClick="{{ closeAwaken }}" style="margin-top:22px;width:100%;padding:18px;background:#1f3d44;color:#fbf9f3;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;">{{ awButton }}</button>
       </div>
     </div>
   </div>
@@ -174,6 +174,21 @@ const SEASONS = [
   { name: 'Marigold', adj: 'Marigold', animal: 'swan' },
   { name: 'Festive', adj: 'Festival', animal: 'horse' },
 ];
+// Short retellings of Jataka tales; the tale numbers and translations are credited on the About screen
+const TALES = {
+  bull: { tale: ['A strong bull named Nandivisala wanted to repay the poor man who had raised him. He told the man to bet that his bull could pull a hundred loaded carts. But when the moment came, the man shouted, “Pull, you rascal!” The bull planted his feet and would not move, and the bet was lost.', '“Have I ever let you down?” the bull asked him that night. “Bet again, and this time speak kindly.” The man did. The bull pulled all hundred carts, and the man won back twice what he had lost.'], moral: 'Kind words move what harsh words cannot.' },
+  parrot: { tale: ['A parrot lived in a fig tree on the bank of the Ganges. When the figs ran out, the other birds flew away, but he stayed and lived on what little was left.', 'To test him, the god Sakka withered the tree to a dusty stump. Still the parrot would not go. The tree had fed and sheltered him, he said, and he would not leave it because it had nothing more to give. Sakka offered him a wish, and he asked only for the tree to live. It grew green again, heavy with fruit.'], moral: 'A true friend stays when there is nothing left to gain.' },
+  tiger: { tale: ['A tiger and a lion lived in a forest, and people were too afraid to enter it. A foolish tree spirit, tired of the mess they left, frightened them away. A wiser spirit had warned against it.', 'Soon the villagers noticed there were no more tracks, and they came with axes. The spirit went after the tiger and the lion and begged them to return, but they refused. Within days the forest was fields.'], moral: 'What you fear may be what protects you.' },
+  deer: { tale: ['Two herds of deer were trapped in a king’s park. To stop the hunters wounding many, they agreed that one deer a day would go to the block, chosen by lot. One day the lot fell on a doe who was carrying a fawn. Her own leader refused to help her.', 'So Banyan, the golden king of the other herd, lay down in her place. Astonished, the king spared them both. “And the others?” Banyan asked. He kept asking, until the king had promised safety to every deer, and then to every animal, bird and fish in the land.'], moral: 'When you are given mercy, ask for it for others too.' },
+  elephant: { tale: ['A white elephant found a forester lost and weeping, fed him, and led him safely out of the forest.', 'The man came back to ask for a tusk to sell, and the elephant gave him both. He came back for what was left of the ivory, and then for the roots. As he walked away with the last of it, the earth opened beneath him. A tree spirit who had watched it all said that he would not have been content with the whole world.'], moral: 'Without gratitude, nothing is ever enough.' },
+  peacock: { tale: ['The king of the birds, the Golden Mallard, let his daughter choose her own husband. Out of every bird on the mountain, she chose the peacock.', 'He was so delighted that he threw open his feathers and danced, forgetting himself in front of everyone. The king admired his voice, his shining back and his neck the colour of lapis lazuli. “But because of that dance,” he said, “I will not give you my daughter.”'], moral: 'Good news tests your composure as much as bad news does.' },
+  fish: { tale: ['The rains failed, and a pond dried to mud. The fish burrowed down to hide, but the crows dug them out one by one.', 'The king of the fish pushed up through the mud and called to the god of rain. “I have never taken a life,” he said. “If that is true, send rain and free my family from this grief.” The clouds broke, the pond filled, and the crows went hungry.'], moral: 'The good you have done quietly gives your words weight.' },
+  cobra: { tale: ['Campeyya, a king of the serpents, had vowed to harm no one. A snake charmer caught him, hurt him, and made him dance for crowds. One angry breath could have killed the man, but Campeyya closed his eyes and kept his vow.', 'His wife Sumana followed him to the king’s court and pleaded for him. The king was moved, the charmer let him go, and the serpent repaid the king with friendship and treasure.'], moral: 'Holding back can take more strength than striking.' },
+  tortoise: { tale: ['Two young geese offered to fly their friend the tortoise to their home in the mountains. They would carry a stick between them, and he would hold on with his teeth. “Can you keep your mouth shut?” they asked. He was sure he could.', 'High over the city, children pointed and laughed. The tortoise opened his mouth to answer them, and fell. The king below, who was a great talker himself, understood, and spoke less from that day.'], moral: 'Not every remark needs a reply.' },
+  owl: { tale: ['The birds had no king, so they chose the owl. The choice was called out three times, in case anyone objected.', 'At the third call a crow spoke up: “If this is his face when he is calm, what will it be when he is angry?” He flew off, crying that he did not like it, and the owl chased after him. The birds crowned a golden goose instead, and the tale says that owls and crows have been enemies ever since.'], moral: 'One careless remark can start a very long quarrel.' },
+  swan: { tale: ['A man died and was reborn as a bird with feathers of gold. Remembering the family he had left poor, he flew back and gave them one feather at a time to sell, and they lived well.', 'His wife began to fear that one day he would stop coming. So she caught him and plucked every feather at once. But taken by force, they turned plain and white. When his wings grew back he flew away, and he did not return.'], moral: 'Take what is given, and it may keep coming.' },
+  horse: { tale: ['Seven kings surrounded a city. One knight rode out against them on the king’s finest horse, and together they broke six camps. At the sixth the horse was badly wounded, and the knight began to saddle another.', '“No other horse can finish this,” said the one on the ground. “Stand me up.” They took the seventh camp together. With his last words he asked the king to spare the seven captured kings, and to rule with kindness.'], moral: 'Finish what you began, and be gentle once you have won.' },
+};
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const mk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
@@ -198,7 +213,7 @@ class Component extends DCLogic {
     try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
     if (!data.months) data.months = {};
     this.redirect = !Object.keys(data.months).length;
-    this.state = { data, awaken: null, awId: 0, naming: false, nameDraft: '' };
+    this.state = { data, awaken: null, awId: 0, fresh: false };
   }
   componentDidMount() { if (this.redirect) go('start'); }
   persist(data) { this.setState({ data }); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
@@ -206,15 +221,7 @@ class Component extends DCLogic {
     const data = { ...this.state.data, months: { ...this.state.data.months } };
     data.months[k] = { ...data.months[k], harvested: Date.now() };
     this.persist(data);
-    this.setState(s => ({ awaken: monthInfo(data, k), awId: s.awId + 1, naming: false, nameDraft: '' }));
-  }
-  saveName() {
-    const k = this.state.awaken && this.state.awaken.k, v = (this.state.nameDraft || '').trim();
-    if (!k || !v) return;
-    const data = { ...this.state.data, months: { ...this.state.data.months } };
-    data.months[k] = { ...data.months[k], avatarName: v };
-    this.persist(data);
-    this.setState({ awaken: null, naming: false, nameDraft: '' });
+    this.setState(s => ({ awaken: monthInfo(data, k), awId: s.awId + 1, fresh: true }));
   }
   // one row per date: Date, Habit 1, Habit 1 done, ... Habit 5, Habit 5 done, Notes
   downloadCsv() {
@@ -281,7 +288,7 @@ class Component extends DCLogic {
       if (ok) found++;
       shelf.push({ m: MONTHS[mo - 1][0], found: ok, locked: !ok, species: ok ? si.creature.species : 'kolam', seed: ok ? si.creature.seed : 1,
         style: 'aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;' + (ok ? 'background:#ffffff;border:1px solid #d6e2df;cursor:pointer;' : 'background:#f1f4f1;border:1px dashed #cfdcd8;'),
-        open: () => { if (ok) this.setState({ awaken: si, naming: true, nameDraft: si.creature.name }); } });
+        open: () => { if (ok) this.setState({ awaken: si, fresh: false }); } });
     }
     Object.assign(out, {
       monthTitle: MONTHS[info.mo - 1] + ' ' + info.y, seasonLabel: info.s.name + ' season',
@@ -290,23 +297,20 @@ class Component extends DCLogic {
       cells, full: Math.min(info.full, 31), pct: Math.min(100, Math.round(info.full / 25 * 100)), progressNote,
       isRevealed: info.harvested, notRevealed: !info.harvested, canReveal: info.ready && !info.harvested,
       revealLabel: 'Reveal your ' + MONTHS[info.mo - 1] + ' surprise', reveal: () => this.reveal(k),
-      species: sp, animalSeed: info.creature.seed, animalLine: named ? info.creature.name + ', your ' + sp : 'Your ' + sp + ' \u00b7 tap to name it',
-      viewAnimal: () => this.setState({ awaken: info, naming: true, nameDraft: info.creature.name }),
+      species: sp, animalSeed: info.creature.seed, animalLine: (named ? info.creature.name + ', your ' + sp : 'Your ' + sp) + ' \u00b7 read its tale',
+      viewAnimal: () => this.setState({ awaken: info, fresh: false }),
       shelf, foundLabel: found + ' of 12 found',
     });
     if (awaken) {
-      const naming = this.state.naming;
+      const fresh = this.state.fresh, cr = awaken.creature, t = TALES[cr.species], nm = cr.species[0].toUpperCase() + cr.species.slice(1);
       Object.assign(out, {
-        awKicker: MONTHS[awaken.mo - 1] + ' ' + awaken.y + ' \u00b7 ' + awaken.s.name + ' season',
-        awSpecies: awaken.creature.species, awSeed: awaken.creature.seed,
-        awReveal: naming ? '0' : String(this.state.awId), awDelay: naming ? '0s' : '5.4s',
-        awTitle: 'Your ' + MONTHS[awaken.mo - 1] + ' ' + awaken.creature.species, awPlaceholder: 'Name your ' + awaken.creature.species,
-        awSub: naming ? 'Give your ' + awaken.creature.species + ' a name.' : 'Your pattern of ' + awaken.full + ' full days became this. What will you call it?',
-        nameDraft: this.state.nameDraft,
-        setNameDraft: e => this.setState({ nameDraft: e.target.value }),
-        cantName: !(this.state.nameDraft || '').trim(), nameOpacity: (this.state.nameDraft || '').trim() ? 1 : 0.35,
-        saveName: () => this.saveName(),
-        canClose: naming, closeAwaken: () => this.setState({ awaken: null, naming: false }),
+        awKicker: MONTHS[awaken.mo - 1] + ' ' + awaken.y,
+        awSpecies: cr.species, awSeed: cr.seed,
+        awReveal: fresh ? String(this.state.awId) : '0', awDelay: fresh ? '2.6s' : '0s',
+        // names given before the tales arrived are kept
+        awTitle: cr.name || nm, awSub: (cr.name ? 'Your ' + cr.species + ' \u00b7 ' : '') + 'Earned with ' + awaken.full + ' full days',
+        awTale: t.tale.map(text => ({ text })), awMoral: t.moral,
+        awButton: fresh ? 'Keep in collection' : 'Close', closeAwaken: () => this.setState({ awaken: null, fresh: false }),
       });
     }
     out.downloadCsv = () => this.downloadCsv();
