@@ -62,7 +62,7 @@ Tap **Want company?** under your notes to join the **#5habits30days** WhatsApp g
 
 ## Your data
 
-- Everything is stored **on your device only**, in your browser's local storage. Nothing is sent anywhere.
+- Your habits and notes stay **on your device**. We use Google Analytics to count visits.
 - There's no login, so if you clear your browser data or switch phones, your progress won't come with you.
 - To keep a copy, open Your Dashboard and tap **Download CSV**. You get one row per day: `Date, Habit 1, Habit 1 done, … Habit 5, Habit 5 done, Notes`, with Yes/No for each habit.
 
