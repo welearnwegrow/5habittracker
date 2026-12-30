@@ -106,9 +106,6 @@ textarea::placeholder{color:#87999c;}
         <button onClick="{{ openShare }}" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 11px;background:#ffffff;border:1px solid #d6e2df;border-radius:999px;color:#1f7a4d;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f7a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"></path><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"></path></svg>Want company?</button>
       </sc-if>
     </div>
-    <sc-if value="{{ dayHasKolam }}" hint-placeholder-val="{{ false }}">
-      <button onClick="{{ openKolam }}" style="margin-top:6px;width:100%;padding:16px;background:#ffffff;border:1px solid #d6e2df;border-radius:999px;color:#1f3d44;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">View this day’s kolam</button>
-    </sc-if>
   </div>
 
 
@@ -172,22 +169,6 @@ textarea::placeholder{color:#87999c;}
   </div>
 </sc-if>
 
-<!-- ============ KOLAM DETAIL ============ -->
-<sc-if value="{{ hasKolamView }}" hint-placeholder-val="{{ false }}">
-  <div style="position:fixed;inset:0;z-index:40;background:#fbf9f3;display:flex;justify-content:center;animation:fadein .25s ease both;">
-    <div style="max-width:480px;width:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 30px);">
-      <button onClick="{{ closeKolam }}" aria-label="Close" style="width:44px;height:44px;background:none;border:none;cursor:pointer;display:flex;align-items:center;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f3d44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
-      </button>
-      <div style="flex:1;min-height:300px;position:relative;margin:0 -20px;">
-        <x-import component-from-global-scope="avatar-canvas" from="./avatars.js" species="kolam" rarity="{{ kvRarity }}" seed="{{ kvSeed }}" playing="true" density="1.2" hint-size="100%,100%" style="width:100%;height:100%;"></x-import>
-      </div>
-      <div style="text-align:center;">
-        <div style="font-size:28px;font-weight:800;letter-spacing:-.025em;">{{ kvTitle }}</div>
-      </div>
-    </div>
-  </div>
-</sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
@@ -290,7 +271,7 @@ class Component extends DCLogic {
     this.redirect = !data.months[mk(t)];
     let day = t;
     try { const j = sessionStorage.getItem('5ht_jump'); sessionStorage.removeItem('5ht_jump'); if (j) { const [y, mo, dn] = j.split('-').map(Number), v = new Date(y, mo - 1, dn); if (v <= t && data.months[mk(v)]) day = v; } } catch (e) {}
-    this.state = { data, day, viewMonth: firstOf(t), today: t.getTime(), reveal: null, revealId: 0, kolamView: null, quote: null };
+    this.state = { data, day, viewMonth: firstOf(t), today: t.getTime(), reveal: null, revealId: 0, quote: null };
   }
   componentDidMount() {
     if (this.redirect) { go('start'); return; }
@@ -349,9 +330,9 @@ class Component extends DCLogic {
     if (reveal) this.setState(s => ({ reveal, revealId: s.revealId + 1 }));
   }
   renderVals() {
-    const { data, day, reveal, kolamView } = this.state, t = new Date(this.state.today);
+    const { data, day, reveal } = this.state, t = new Date(this.state.today);
     const sh = this.state.share;
-    const out = { ready: !this.redirect, hasReveal: !!reveal, hasKolamView: !!kolamView, hasShare: !!sh }; out.goCollection = () => go('collection');
+    const out = { ready: !this.redirect, hasReveal: !!reveal, hasShare: !!sh }; out.goCollection = () => go('collection');
     if (sh) Object.assign(out, { shareStep1: sh.step === 1, shareStep2: sh.step === 2, shareText: sh.text, joined: () => this.joinGroup(), step2Title: this.state.copyFailed && !this.state.copied ? 'Copy your five' : 'Your five are copied', step2Body: this.state.copyFailed && !this.state.copied ? 'Copy this and paste it as your first message in the group.' : 'Paste them as your first message in the group.', copyLabel: this.state.copied ? 'Copy again' : 'Copy message', copyBg: this.state.copied ? '#ffffff' : '#1f3d44', copyColor: this.state.copied ? '#1f3d44' : '#fbf9f3', copyShare: () => this.copyShare(), closeShare: () => this.setState({ share: null }) });
     if (this.redirect) return out;
     const info = monthInfo(data, mk(day)), m = info.m;
@@ -402,7 +383,6 @@ class Component extends DCLogic {
       hasMilestone: !!milestoneText, milestoneText,
       notes: d.notes,
       setNotes: e => { const v = e.target.value; this.patchDay(x => { x.notes = v; }); },
-      dayHasKolam: !!kk, openKolam: () => kk && this.setState({ kolamView: kk }),
       openShare: () => this.openShare(), inGroup: !!data.joinedGroup, notInGroup: !data.joinedGroup,
     });
     // hold the quote back while the day-complete screen is up, so it slides in after Continue
@@ -412,10 +392,6 @@ class Component extends DCLogic {
       rvKicker: 'Day ' + reveal.kolam.day + ' complete',
       rvRarity: reveal.kolam.rarity, rvSeed: reveal.kolam.seed, rvId: this.state.revealId,
       rvHarvest: reveal.ready, closeReveal: () => this.setState({ reveal: null }),
-    });
-    if (kolamView) Object.assign(out, {
-      kvRarity: kolamView.rarity, kvSeed: kolamView.seed, kvTitle: MONTHS[day.getMonth()] + ' ' + kolamView.day,
-      closeKolam: () => this.setState({ kolamView: null }),
     });
     return out;
   }
